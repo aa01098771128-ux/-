@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>기록으로 본 지구 — 역사 기반 환경 아카이브</title>
+  <meta name="description" content="역사 전공의 관점에서 과거 환경 사건을 기록하고 오늘의 교훈을 연결하는 온라인 아카이브" />
+  <style>
+    /* ====== CSS 변수 및 리셋 ====== */
+    :root{
+      --bg: #fbf9f4;
+      --card: #ffffff;
+      --muted: #6b6b6b;
+      --accent: #2e7d5b; /* 따뜻한 녹색 */
+      --accent-2: #8aa27a;
+      --line: #e9e6df;
+      --glass: rgba(255,255,255,0.7);
+      --max-width: 1100px;
+      --radius: 12px;
+      font-family: "Helvetica Neue", AppleSDGothicNeo, "Noto Sans KR", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg, var(--bg) 0%, #f4f7f2 100%);
+      color:#222;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+    a{color:inherit}
+    .container{max-width:var(--max-width); margin:0 auto; padding:24px;}
+    header{
+      padding:28px 0;
+      display:flex;
+      align-items:center;
+      gap:18px;
+      justify-content:space-between;
+    }
+    .brand{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:10px;
+      background:linear-gradient(135deg,#dbeee0,#e7f5ea);
+      display:flex;align-items:center;justify-content:center;
+      box-shadow: 0 6px 18px rgba(46,125,91,0.08);
+      border:1px solid #ecf2ee;
+      font-weight:700;color:var(--accent);
+      font-size:18px;
+    }
+    h1{font-size:20px;margin:0}
+    p.lead{margin:2px 0 0;color:var(--muted);font-size:14px}
+    nav a{margin-left:14px;text-decoration:none;color:var(--accent);font-weight:600}
+    /* ====== 히어로 ====== */
+    .hero{
+      margin-top:10px;
+      display:grid;
+      grid-template-columns: 1fr 380px;
+      gap:26px;
+      align-items:start;
+    }
+    .hero-card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.85));
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow: 0 8px 28px rgba(11,20,15,0.04);
+      border:1px solid var(--line);
+    }
+    .hero h2{margin:0 0 8px;font-size:28px;color:#163a2b}
+    .hero p{margin:0 0 12px;color:var(--muted)}
+    .cta-row{display:flex;gap:12px;margin-top:12px}
+    .btn{
+      background:var(--accent);
+      color:white;padding:10px 14px;border-radius:10px;border:0;font-weight:700;
+      cursor:pointer;
+      box-shadow: 0 6px 14px rgba(46,125,91,0.12);
+    }
+    .btn.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);box-shadow:none}
+    /* 작은 카드 (요약) */
+    .summary{
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .mini{
+      background:var(--card);padding:12px;border-radius:10px;border:1px solid var(--line);
+      font-size:14px;
+    }
+    /* ====== 타임라인 섹션 ====== */
+    section.timeline{
+      margin-top:28px;
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:26px;
+      align-items:start;
+    }
+    .timeline-left{
+      background:linear-gradient(180deg,#fff, #fbfffb);
+      padding:18px;border-radius:var(--radius);border:1px solid var(--line);
+    }
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .chip{
+      padding:8px 10px;background:transparent;border-radius:999px;border:1px solid #e1e6de;font-weight:600;font-size:13px;
+      cursor:pointer;color:var(--accent-2)
+    }
+    .chip.active{background:var(--accent);color:white;border-color:var(--accent)}
+    .timeline-list{display:flex;flex-direction:column;gap:12px}
+    .event-card{
+      background:var(--card);padding:14px;border-radius:12px;border:1px solid var(--line);
+      display:flex;gap:12px;align-items:flex-start;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .event-card:hover{transform:translateY(-6px);box-shadow:0 12px 28px rgba(46,125,91,0.06)}
+    .event-meta{width:96px;flex-shrink:0;font-weight:700;color:var(--accent);}
+    .event-body{flex:1}
+    .event-body h3{margin:0 0 6px;font-size:16px}
+    .event-body p{margin:0;color:var(--muted);font-size:14px}
+    .event-learn{margin-top:8px;font-size:13px;color:#234234;background:#f2fbf6;padding:8px;border-radius:8px;border:1px solid #eaf6ec}
+    /* ====== 사이드바 (교훈+지도 느낌) ====== */
+    .timeline-right{
+      position:sticky;top:24px;
+      background:var(--card);padding:18px;border-radius:var(--radius);border:1px solid var(--line);
+      height:max-content;
+    }
+    .quote{font-style:italic;color:#2c4d3b;font-weight:600;padding:10px;background:linear-gradient(180deg,#f5fcf7,#fff);border-radius:8px;border:1px solid #eaf6ec}
+    .legend{margin-top:12px;font-size:13px;color:var(--muted)}
+    /* ====== 참여 섹션 ====== */
+    section.participation{margin-top:26px}
+    .participation-grid{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+    .form-card{background:var(--card);padding:16px;border-radius:12px;border:1px solid var(--line)}
+    label{display:block;font-weight:700;margin-bottom:6px;color:#173825;font-size:13px}
+    input[type="text"], textarea, select{
+      width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#fbfbfb;font-size:14px;
+    }
+    textarea{min-height:110px;resize:vertical}
+    .small-muted{font-size:13px;color:var(--muted);margin-top:8px}
+    .submissions{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .submission{background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line)}
+    .meta-row{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+    /* ====== 성찰 섹션 ====== */
+    footer.reflection{margin-top:28px;padding:18px;border-radius:12px;background:linear-gradient(180deg,#fff,#fcfff9);border:1px solid var(--line)}
+    footer.reflection h4{margin:0 0 8px}
+    /* ====== 반응형 ====== */
+    @media (max-width:980px){
+      .hero, .timeline, .participation-grid{grid-template-columns:1fr}
+      .hero h2{font-size:22px}
+      .logo{width:48px;height:48px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">기록</div>
+        <div>
+          <h1>기록으로 본 지구</h1>
+          <p class="lead">역사 전공의 관점에서 과거의 환경 사건을 읽고 오늘의 행동으로 이어갑니다.</p>
+        </div>
+      </div>
+      <nav aria-label="메인 네비게이션">
+        <a href="#timeline">타임라인</a>
+        <a href="#participate">참여</a>
+        <a href="#reflection">성찰</a>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-card">
+        <h2>“과거의 재난은 오늘을 비추는 경고문”</h2>
+        <p>이 프로젝트는 역사 속 주요 환경 사건들을 기록·요약하고, 각 사건이 던지는 교훈을 현대의 기후·환경 문제 해결에 연결합니다.</p>
+        <div class="cta-row">
+          <button class="btn" onclick="scrollToId('timeline')">타임라인 보기</button>
+          <button class="btn secondary" onclick="scrollToId('participate')">내 기록 남기기</button>
+        </div>
+
+        <div class="summary" style="margin-top:16px">
+          <div class="mini"><strong>문제의식</strong><br>과거의 환경 사례를 분석하면 반복되는 인간의 실수와 성공적 대응을 확인할 수 있습니다.</div>
+          <div class="mini"><strong>핵심아이디어</strong><br>시대별 아카이브 + 교훈(오늘의 적용)을 제공합니다.</div>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <h3 style="margin:0 0 8px">프로젝트 요약</h3>
+        <p class="small-muted">역사 기록과 환경 분석의 연결 / 사용자 참여형 기록 보관</p>
+        <div style="margin-top:12px">
+          <strong>직접 쓴 문구 예</strong>
+          <p style="margin:8px 0 0;color:var(--muted);font-size:14px">
+            “과거의 재난은 단순한 사건이 아니라, 오늘을 비추는 경고문이다.”
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- TIMELINE SECTION -->
+    <section id="timeline" class="timeline" aria-labelledby="timeline-heading">
+      <div class="timeline-left">
+        <h3 id="timeline-heading" style="margin-top:0">시대별 환경사</h3>
+        <div class="filters" role="tablist" aria-label="시대 필터">
+          <button class="chip active" data-era="all">전체</button>
+          <button class="chip" data-era="ancient">고대</button>
+          <button class="chip" data-era="preindustrial">근대 이전</button>
+          <button class="chip" data-era="industrial">산업화 시대</button>
+          <button class="chip" data-era="modern">현대</button>
+        </div>
+
+        <div class="timeline-list" id="timelineList" aria-live="polite">
+          <!-- JS로 이벤트 카드 삽입 -->
+        </div>
+      </div>
+
+      <aside class="timeline-right" aria-hidden="false">
+        <div>
+          <div class="quote">“기록하지 않으면, 반복된다.” — 프로젝트 인용구</div>
+          <div class="legend">
+            <p style="margin:12px 0 6px;font-weight:700">오늘의 시사점</p>
+            <p class="small-muted">각 사건은 당시 사회·기술·정치적 맥락과 함께 소개됩니다. 과거의 실패와 성공을 오늘의 정책과 행동에 연결하세요.</p>
+          </div>
+          <div style="margin-top:12px">
+            <strong>간단한 안내</strong>
+            <p class="small-muted">원하시면 자신의 지역 사례(짧은 글)를 참여 섹션에 남겨 다른 사용자와 공유할 수 있습니다.</p>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- PARTICIPATION -->
+    <section id="participate" class="participation" aria-labelledby="participate-heading">
+      <h3 id="participate-heading">참여 — 당신의 기록을 남겨주세요</h3>
+      <div class="participation-grid">
+        <div class="form-card" aria-live="polite">
+          <form id="recordForm" onsubmit="return submitRecord(event)">
+            <label for="author">이름 (또는 닉네임)</label>
+            <input id="author" name="author" type="text" placeholder="예: 김역사" required />
+
+            <label for="eraSelect">관련 시대(선택)</label>
+            <select id="eraSelect" name="era">
+              <option value="modern">현대</option>
+              <option value="industrial">산업화 시대</option>
+              <option value="preindustrial">근대 이전</option>
+              <option value="ancient">고대</option>
+              <option value="other">기타/불명</option>
+            </select>
+
+            <label for="content">당신의 지역 환경 경험 / 의견</label>
+            <textarea id="content" name="content" placeholder="짧은 경험이나 관찰을 적어주세요. 예: 동네 하천의 쓰레기 문제, 과거 산림 벌채 흔적 등" required></textarea>
+
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <button class="btn" type="submit">기록 제출</button>
+              <button type="button" class="btn secondary" onclick="clearRecords()">전체 삭제</button>
+            </div>
+            <p class="small-muted">제출 내용은 이 브라우저의 로컬스토리지에 저장됩니다. 공개 게시를 원하시면 스크린샷 등을 별도로 공유해주세요.</p>
+          </form>
+
+          <div class="submissions" id="submissions">
+            <!-- 유저 제출 항목 -->
+          </div>
+        </div>
+
+        <aside class="form-card">
+          <h4 style="margin-top:0">제안된 행동</h4>
+          <ul style="padding-left:18px;margin:8px 0;color:var(--muted)">
+            <li>지역 사료/구술 기록 수집 — 노년층 인터뷰 등</li>
+            <li>지속 가능한 관리 사례 공유 (성공사례 기록)</li>
+            <li>학교·지역사회에서 '환경사 수업' 제안</li>
+            <li>작은 변화를 기록해 아카이브로 연결</li>
+          </ul>
+          <div style="margin-top:12px">
+            <strong>직접 작성한 시각자료 예시</strong>
+            <p class="small-muted" style="margin-top:8px">타임라인 카드, 사건별 ‘오늘의 시사점’ 배너, 사용자 기록 피드</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- REFLECTION -->
+    <footer id="reflection" class="reflection" aria-labelledby="reflection-heading">
+      <h4 id="reflection-heading">성찰</h4>
+      <p>이번 프로젝트를 통해 역사 전공자로서 기록의 중요성을 재확인했습니다. 단순한 사건 나열을 넘어서 맥락을 붙여 ‘현재-미래’와 연결하는 작업 자체가 환경 의식 확산에 기여할 수 있음을 느꼈습니다.</p>
+      <p style="margin-top:8px;font-weight:700;color:var(--accent)">“역사는 환경의 교훈서다.”</p>
+    </footer>
+
+    <footer style="margin-top:18px;padding-bottom:60px;color:var(--muted);font-size:13px">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+        <div>© 프로젝트: 기록으로 본 지구</div>
+        <div>— 만든이: 역사 전공 기반 데모 —</div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /*********************
+     * 데이터: 사건 목록
+     * (역사적 사건 -> 제목, 연도, 시대(era), 요약, 시사점)
+     *********************/
+    const EVENTS = [
+      {
+        id:1, era:'ancient', year:'기원전 800년경', title:'마야 문명 붕괴와 산림 남벌',
+        summary:'과도한 농경 확장과 토양 침식, 산림 파괴가 복합적으로 작용해 사회-생태적 위기를 초래.',
+        lesson:'자연 자본의 한계를 고려하지 않은 단기 이익 중심의 자원 이용은 문명 붕괴로 이어질 수 있다.'
+      },
+      {
+        id:2, era:'preindustrial', year:'17세기~18세기', title:'도시화와 위생 문제(근대 이전의 도시)',
+        summary:'빠른 인구 밀집과 위생 시설 부족으로 질병과 환경 오염 발생.',
+        lesson:'인구·공간·인프라의 상호작용을 고려한 정책 설계가 필요하다.'
+      },
+      {
+        id:3, era:'industrial', year:'1952', title:'런던 스모그',
+        summary:'석탄 연소로 인한 대기 오염이 극단적으로 폭발하여 다수 사망자를 냄.',
+        lesson:'에너지 사용 방식과 공기질 규제가 사회 보건에 직접적인 영향을 준다.'
+      },
+      {
+        id:4, era:'modern', year:'1986', title:'체르노빌 원전 사고',
+        summary:'기술·관리 실패가 대규모 방사능 오염과 장기적 환경 피해를 초래.',
+        lesson:'고위험 기술의 사회적·정책적 통제와 투명성이 필수적이다.'
+      },
+      {
+        id:5, era:'modern', year:'1992~현재', title:'기후변화와 국제 협약',
+        summary:'지구 온난화 문제는 국제적 협력이 필요한 전지구적 이슈로 부상.',
+        lesson:'역사적 불평등(개발 단계 차이)을 고려한 공정한 대책이 중요하다.'
+      }
+    ];
+
+    /* ---------------------------
+       렌더링: 타임라인 카드 생성
+       ---------------------------*/
+    const timelineList = document.getElementById('timelineList');
+    function renderEvents(filterEra='all'){
+      timelineList.innerHTML = '';
+      const toShow = EVENTS.filter(e => filterEra==='all' ? true : e.era===filterEra);
+      toShow.sort((a,b)=> {
+        // 단순 정렬: 현대->과거(임의)
+        const order = { modern:4, industrial:3, preindustrial:2, ancient:1, other:0 };
+        return (order[b.era]||0) - (order[a.era]||0);
+      });
+      toShow.forEach(ev => {
+        const card = document.createElement('article');
+        card.className = 'event-card';
+        card.innerHTML = `
+          <div class="event-meta">
+            <div style="font-size:13px">${ev.year}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px">${ev.era}</div>
+          </div>
+          <div class="event-body">
+            <h3>${ev.title}</h3>
+            <p>${ev.summary}</p>
+            <div class="event-learn"><strong>오늘의 시사점:</strong> ${ev.lesson}</div>
+          </div>
+        `;
+        timelineList.appendChild(card);
+      });
+
+      if(toShow.length===0){
+        timelineList.innerHTML = '<p class="small-muted">해당 시대에 등록된 사건이 없습니다.</p>';
+      }
+    }
+
+    renderEvents();
+
+    /* ---------------------------
+       필터 버튼 동작
+       ---------------------------*/
+    const chips = document.querySelectorAll('.chip');
+    chips.forEach(chip => {
+      chip.addEventListener('click', ()=>{
+        chips.forEach(c=>c.classList.remove('active'));
+        chip.classList.add('active');
+        const era = chip.getAttribute('data-era');
+        renderEvents(era);
+        // 스크롤 첫 카드로
+        const firstCard = document.querySelector('.event-card');
+        if(firstCard) firstCard.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    });
+
+    /* ---------------------------
+       참여 폼: 로컬에서 저장/표시
+       ---------------------------*/
+    const submissionContainer = document.getElementById('submissions');
+    const STORAGE_KEY = 'recorded_entries_v1';
+
+    function loadRecords(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return [];
+      try { return JSON.parse(raw)||[] } catch(e){ return [] }
+    }
+    function saveRecords(arr){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    }
+
+    function renderRecords(){
+      const arr = loadRecords().slice().reverse(); // 최신 먼저
+      submissionContainer.innerHTML = '';
+      if(arr.length===0){
+        submissionContainer.innerHTML = '<p class="small-muted">아직 제출된 기록이 없습니다. 당신의 관찰을 공유해 주세요.</p>';
+        return;
+      }
+      arr.forEach(item => {
+        const node = document.createElement('div');
+        node.className = 'submission';
+        node.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:8px">
+            <div><strong>${escapeHtml(item.author)}</strong> · <span style="color:var(--muted)">${item.era} · ${new Date(item.time).toLocaleString()}</span></div>
+            <div><button onclick="deleteRecord('${item.id}')" aria-label="삭제" class="btn secondary" style="padding:6px 8px;font-size:13px">삭제</button></div>
+          </div>
+          <div style="margin-top:8px;color:var(--muted)">${escapeHtml(item.content)}</div>
+        `;
+        submissionContainer.appendChild(node);
+      });
+    }
+
+    function submitRecord(e){
+      e.preventDefault();
+      const author = document.getElementById('author').value.trim();
+      const content = document.getElementById('content').value.trim();
+      const era = document.getElementById('eraSelect').value || 'modern';
+      if(!author || !content) return alert('이름과 내용을 입력하세요.');
+      const arr = loadRecords();
+      const id = 'r_' + Date.now() + '_' + Math.floor(Math.random()*9999);
+      arr.push({id, author, content, era, time: new Date().toISOString()});
+      saveRecords(arr);
+      renderRecords();
+      e.target.reset();
+      alert('기록이 저장되었습니다 (이 브라우저에만 저장됩니다).');
+    }
+
+    function deleteRecord(id){
+      let arr = loadRecords();
+      arr = arr.filter(x => x.id !== id);
+      saveRecords(arr);
+      renderRecords();
+    }
+
+    function clearRecords(){
+      if(!confirm('모든 제출 기록을 삭제하시겠습니까? (이 동작은 복구 불가합니다)')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderRecords();
+    }
+
+    // 간단한 XSS 방지
+    function escapeHtml(s){
+      return s.replace(/[&<>"']/g, function(m){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+      });
+    }
+
+    // 초기 렌더
+    renderRecords();
+
+    /* ---------------------------
+       작은 유틸: 부드러운 스크롤
+       ---------------------------*/
+    function scrollToId(id){
+      const el = document.getElementById(id);
+      if(el) el.scrollIntoView({behavior:'smooth'});
+    }
+
+    /* ---------------------------
+       간단한 애니메이션: 등장 시 페이드
+       ---------------------------*/
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const cards = document.querySelectorAll('.event-card, .mini, .hero-card, .form-card, .timeline-right');
+      cards.forEach((c,i)=>{
+        c.style.opacity = 0;
+        c.style.transform = 'translateY(8px)';
+        setTimeout(()=>{ c.style.transition = 'opacity .5s ease, transform .45s ease'; c.style.opacity=1; c.style.transform='translateY(0)' }, 80*i);
+      });
+    });
+  </script>
+</body>
+</html>
